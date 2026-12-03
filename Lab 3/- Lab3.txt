@@ -1,0 +1,2 @@
+Insertion sort on array
+Bubble sort, selection sort, binary search all three on linked list
