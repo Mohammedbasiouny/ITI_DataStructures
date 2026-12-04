@@ -1,72 +1,46 @@
 #include <iostream>
+#include <stack>
+#include <stdexcept>
 using namespace std;
 
-class Item
+unsigned long long factorial(int n)
 {
-public:
-    unsigned long long num;
-    Item *link;
-    Item(unsigned long long num)
+    if (n < 0)
+        throw invalid_argument("n must be non-negative");
+    if (n > 20)
+        throw overflow_error("n! overflows 64 bits for n > 20");
+
+    stack<int> pending;
+    for (int i = n; i > 1; --i)
+        pending.push(i);
+
+    unsigned long long result = 1; 
+    while (!pending.empty())
     {
-        this->num = num;
-        link = nullptr;
+        result *= pending.top();
+        pending.pop();
     }
-};
-
-class NumStack
-{
-private:
-    Item *top;
-
-public:
-    NumStack() { top = nullptr; }
-
-    ~NumStack()
-    {
-        while (!isEmpty())
-            pop();
-    }
-
-    void push(unsigned long long val)
-    {
-        Item *it = new Item(val);
-        it->link = top;
-        top = it;
-    }
-
-    unsigned long long pop()
-    {
-        Item *temp = top;
-        unsigned long long val = temp->num;
-        top = top->link;
-        delete temp;
-        return val;
-    }
-
-    bool isEmpty() { return top == nullptr; }
-};
+    return result;
+}
 
 int main()
 {
-    int number;
-    cout << "Enter the number :  " << endl;
-
-    cin >> number;
-    if (number < 0)
+    int n;
+    cout << "Enter NUMBER: ";
+    if (!(cin >> n))
     {
-        cout << "Factorial is not defined for negative numbers" << endl;
+        cerr << "Invalid input\n";
+        return 1;
     }
-    else
+
+    try
     {
-        NumStack stk;
-        for (int k = number; k >= 1; k--)
-            stk.push(k);
-        int product = 1;
-        while (!stk.isEmpty())
-        {
-            product *= stk.pop();
-        }
-        cout << number << "! = " << product << endl;
-        return 0;
+        const unsigned long long result = factorial(n);
+        cout << n << "! = " << result << '\n';
+    }
+    catch (const exception &e)
+    {
+        cerr << "Error: " << e.what() << '\n';
+        return 1;
     }
 }
