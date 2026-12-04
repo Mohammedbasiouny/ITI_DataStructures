@@ -1,46 +1,81 @@
 #include <iostream>
-#include <stack>
-#include <stdexcept>
 using namespace std;
 
-unsigned long long factorial(int n)
+class Node
 {
-    if (n < 0)
-        throw invalid_argument("n must be non-negative");
-    if (n > 20)
-        throw overflow_error("n! overflows 64 bits for n > 20");
-
-    stack<int> pending;
-    for (int i = n; i > 1; --i)
-        pending.push(i);
-
-    unsigned long long result = 1; 
-    while (!pending.empty())
+public:
+    unsigned long long data;
+    Node *next;
+    Node(unsigned long long data)
     {
-        result *= pending.top();
-        pending.pop();
+        this->data = data;
+        next = nullptr;
     }
-    return result;
-}
+};
+
+class Stack
+{
+private:
+    Node *head;
+
+public:
+    Stack() { head = nullptr; }
+
+    ~Stack()
+    {
+        while (!isEmpty())
+            pop();
+    }
+
+    void push(unsigned long long value)
+    {
+        Node *node = new Node(value);
+        node->next = head;
+        head = node;
+    }
+
+    unsigned long long pop()
+    {
+        Node *old = head;
+        unsigned long long value = old->data;
+        head = head->next;
+        delete old;
+        return value;
+    }
+
+    bool isEmpty() { return head == nullptr; }
+};
 
 int main()
 {
     int n;
-    cout << "Enter NUMBER: ";
-    if (!(cin >> n))
+    cout << "Enter the number: ";
+    cin >> n;
+
+    if (cin.fail())
     {
-        cerr << "Invalid input\n";
-        return 1;
+        cout << "Invalid input" << endl;
+    }
+    else if (n < 0)
+    {
+        cout << "Factorial is not defined for negative numbers" << endl;
+    }
+    else if (n > 20)
+    {
+        cout << "Number is too big (max is 20)" << endl;
+    }
+    else
+    {
+        Stack s;
+        for (int i = n; i >= 1; i--)
+            s.push(i);
+
+        unsigned long long result = 1;
+        while (!s.isEmpty())
+            result *= s.pop();
+
+        cout << n << "! = " << result << endl;
     }
 
-    try
-    {
-        const unsigned long long result = factorial(n);
-        cout << n << "! = " << result << '\n';
-    }
-    catch (const exception &e)
-    {
-        cerr << "Error: " << e.what() << '\n';
-        return 1;
-    }
+    return 0;
 }
